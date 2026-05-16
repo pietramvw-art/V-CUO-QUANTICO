@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Conexão Quântica: Abundância Ativada</title>
+    <style>
+        :root {
+            --bg-space: #060713;
+            --cosmic-purple: #1a0b36;
+            --neon-cyan: #00f2fe;
+            --gold-light: #ffd700;
+            --text-light: #f4f4f9;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --border-glow: rgba(0, 242, 254, 0.2);
+            --mp-blue: #009ee3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-space);
+            background-image: radial-gradient(circle at 50% 20%, var(--cosmic-purple) 0%, var(--bg-space) 80%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container focado perfeitamente em telas Verticais (Smartphones/Tablets) */
+        #app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background: rgba(6, 7, 19, 0.98);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        }
+
+        @media (min-width: 450px) {
+            #app-container {
+                height: 850px;
+                border-radius: 24px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        /* Telas com transição suave */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 70px);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(30px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .screen::-webkit-scrollbar {
+            display: none;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        /* Top Bar de Status */
+        .top-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--neon-cyan);
+        }
+
+        /* Tipografia */
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            text-align: center;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #b3b3cc;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .highlight-box {
+            background: var(--card-bg);
+            border-left: 3px solid var(--neon-cyan);
+            padding: 16px;
+            border-radius: 4px 12px 12px 4px;
+            margin: 16px 0;
+        }
+
+        /* Botões Adaptados para Touch */
+        .btn-primary {
+            background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+            color: #060713;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0,242,254,0.3);
+            transition: transform 0.1s;
+            text-align: center;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        /* NOVO: Botão de Chamada para Ação Mercado Pago */
+        .btn-cta-mp {
+            background: linear-gradient(90deg, #009ee3 0%, #0072ff 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 158, 227, 0.3);
+            transition: transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .btn-cta-mp:active {
+            transform: scale(0.97);
+        }
+
+        .btn-choice {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-light);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.4;
+            transition: all 0.2s;
+        }
+
+        .btn-choice:active, .btn-choice.selected {
+            background: rgba(0, 242, 254, 0.1);
+            border-color: var(--neon-cyan);
+            color: #fff;
+        }
+
+        /* Animação Expansão de Células (Meditação) */
+        .tracker-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .bio-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(0, 242, 254, 0.05);
+            border: 2px solid var(--neon-cyan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 12px;
+            color: var(--neon-cyan);
+            text-align: center;
+            padding: 10px;
+            box-shadow: 0 0 20px rgba(0,242,254,0.2);
+            transition: all 0.5s ease;
+        }
+
+        .pulse-active {
+            animation: breatheAnimation 3s infinite ease-in-out;
+        }
+
+        @keyframes breatheAnimation {
+            0%, 100% { transform: scale(1); background: rgba(0, 242, 254, 0.05); box-shadow: 0 0 20px rgba(0,242,254,0.2); }
+            50% { transform: scale(1.18); background: rgba(0, 242, 254, 0.15); box-shadow: 0 0 40px rgba(0,242,254,0.5); }
+        }
+
+        /* Números da Sorte */
+        .lottery-grid {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            min-height: 45px;
+        }
+
+        .quantum-ball {
+            width: 45px;
+            height: 45px;
+            background: radial-gradient(circle at 35% 35%, #fff 0%, var(--gold-light) 40%, #996515 100%);
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 900;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transform: scale(0);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            to { transform: scale(1); }
+        }
+
+        /* Menu Inferior Fixo */
+        .bottom-nav {
+            height: 70px;
+            background: #0b0c1f;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: #555577;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            width: 25%;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--neon-cyan);
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <!-- TELA 1: CAPA INICIAL -->
+    <div id="screen-home" class="screen active">
+        <div style="text-align: center; margin-top: 25px;">
+            <div style="font-size: 50px; margin-bottom: 10px; filter: drop-shadow(0 0 10px var(--neon-cyan));">⚛️</div>
+            <h1>Matriz da<br><span style="color:var(--gold-light); text-shadow: 0 0 15px rgba(255,215,0,0.3);">Fortuna Quântica</span></h1>
+            <p style="text-align: center; color: #737399; font-size: 14px; padding: 0 20px;">
+                O livro interativo que altera a sua frequência biomagnética em tempo real para atrair abundância e reprogramar seu destino.
+            </p>
+        </div>
+
+        <div class="highlight-box" style="text-align: center; border-left-color: var(--gold-light);">
+            <p style="font-size: 13px; font-style: italic; margin: 0; text-align: center; color: #d4af37;">
+                "O colapso da função de onda ocorre onde sua intenção se fixa. Escolha a sua realidade."
+            </p>
+        </div>
+
+        <div style="margin-bottom: 15px; display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn-primary" onclick="engine.generateStory()">GERAR NARRATIVA INÉDITA</button>
+            
+            <!-- CTA Mercado Pago Integrado na Capa -->
+            <a href="https://mpago.la/2pxmUyU" target="_blank" class="btn-cta-mp">
+                🔮 CO-CRIAR PROJETO: APOIAR VIA MERCADO PAGO
+            </a>
+
+            <p style="font-size: 11px; text-align: center; color: #555577; margin-top: 2px;" id="saved-notify">
+                Nenhum progresso anterior encontrado. Comece do zero!
+            </p>
+        </div>
+    </div>
+
+    <!-- TELA 2: LIVRO JORNADA INTERATIVA -->
+    <div id="screen-book" class="screen">
+        <div>
+            <div class="top-status">
+                <span class="status-badge" id="book-chapter">Capítulo de Ativação</span>
+                <span style="font-size: 11px; color: var(--gold-light); cursor: pointer; font-weight: 600;" onclick="engine.generateStory()">🔄 Nova História</span>
+            </div>
+            <h2 id="book-title">Carregando Realidade...</h2>
+            <div id="book-body">
+                <!-- Injetado dinamicamente -->
+            </div>
+        </div>
+        <div id="book-choices" style="margin-top: 15px; margin-bottom: 10px;">
+            <!-- Opções injetadas dinamicamente -->
+        </div>
+    </div>
+
+    <!-- TELA 3: PRÁTICAS E RECONFIGURAÇÃO -->
+    <div id="screen-practices" class="screen">
+        <div>
+            <div class="top-status">
+                <span class="status-badge">Bio-Ressonância Corporal</span>
+                <span style="font-size: 11px; color: #777;">Status: Ativo</span>
+            </div>
+            
+            <p style="font-size: 14px; text-align: center;">Toque no centro magnético para iniciar o ciclo respiratório quântico de 4 etapas.</p>
+            
+            <div class="tracker-container">
+                <div class="bio-circle" id="meditation-node" onclick="engine.startMeditation()">TOQUE PARA SINTONIZAR</div>
+            </div>
+
+            <div class="highlight-box">
+                <span style="font-size: 11px; font-weight: bold; color: var(--neon-cyan); text-transform: uppercase;">Afirmação Celular:</span>
+                <p id="practice-affirmation" style="font-size: 13.5px; font-style: italic; margin: 6px 0 0 0; color: #fff;"></p>
+            </div>
+
+            <div class="highlight-box" style="border-left-color: var(--gold-light);">
+                <span style="font-size: 11px; font-weight: bold; color: var(--gold-light); text-transform: uppercase;">Oração de Alinhamento e Ganho:</span>
+                <p id="practice-prayer" style="font-size: 13px; margin: 6px 0 0 0; color: #e1e1e1; line-height: 1.5;"></p>
+            </div>
+        </div>
+        
+        <button class="btn-primary" onclick="engine.triggerVibration()">EXPANDIR ONDAS DE SAÚDE PLENA</button>
+    </div>
+
+    <!-- TELA 4: ACELERADOR DE LOTERIA -->
+    <div id="screen-lottery" class="screen">
+        <div>
+            <div class="top-status">
+                <span class="status-badge">Engenharia de Probabilidades</span>
+                <span style="font-size: 12px; color: var(--gold-light); font-weight: bold;" id="hz-indicator">Vibração: 432 Hz</span>
+            </div>
+            
+            <p style="font-size: 14px;">Abaixo estão as chaves numéricas geradas a partir da flutuação de vácuo do seu dispositivo. Sintonize a frequência ideal antes de colapsar.</p>
+
+            <div class="lottery-grid" id="balls-box">
+                <!-- Bolas da sorte aparecem aqui -->
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button class="btn-choice" onclick="engine.setHz(528, this)">⚡ Frequência 528 Hz (Reparação de DNA & Sorte)</button>
+                <button class="btn-choice" onclick="engine.setHz(796, this)">💰 Frequência 796 Hz (Atração Magnética de Ouro)</button>
+                <button class="btn-choice" onclick="engine.setHz(963, this)">✨ Frequência 963 Hz (Despertar do Milionário Divino)</button>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="engine.generateQuantumNumbers(true)">COLAPSAR BILHETE DA FORTUNA</button>
+    </div>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="engine.router('screen-home', this)">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Início
+        </button>
+        <button class="nav-item" id="nav-book-btn" onclick="engine.router('screen-book', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5.49 19C6.91 20.24 9.36 21 12 21s5.09-.76 6.51-2H5.49z"/></svg>
+            Livro
+        </button>
+        <button class="nav-item" onclick="engine.router('screen-practices', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/></svg>
+            Práticas
+        </button>
+        <button class="nav-item" onclick="engine.router('screen-lottery', this)">
+            <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            Fortuna
+        </button>
+    </div>
+
+</div>
+
+<script>
+const DATA_MATRIX = {
+    protagonists: [
+        { t: "um(a) estudante de astrofísica que descobriu equações anômalas escondidas nos códigos de pixel de jogos indie de sucesso", p: "jovem acadêmico" },
+        { t: "um(a) jovem entregador(a) de aplicativos que percebeu que o algoritmo de rotas desenhava símbolos fractais perfeitos no mapa da cidade", p: "trabalhador comum" },
+        { t: "um(a) desenvolvedor(a) de IA que percebeu que um modelo de linguagem desativado continuava enviando pacotes contendo apenas frequências de áudio", p: "tecnológico" },
+        { t: "um(a) jovem investidor(a) focado em mercado de risco que quebrou e passou a notar oscilações exatas na radiação de fundo do quarto", p: "audacioso" },
+        { t: "um(a) assistente de laboratório de genética que isolou uma cadeia de proteínas que respondia fisicamente aos pensamentos focados da equipe", p: "científico místico" }
+    ],
+    catalysts: [
+        { e: "encontrou um antigo bilhete de loteria premiado de 1985 plastificado dentro de uma Bíblia em um sebo, que começou a brilhar em azul neon", c: "o artefato físico" },
+        { e: "sofreu uma descarga de estática pura ao tocar no painel de controle de um acelerador linear desativado, alterando sua visão periférica", c: "o choque bioelétrico" },
+        { e: "recebeu uma mensagem criptografada anônima no celular contendo as coordenadas exatas da sua própria localização no futuro", c: "a falha na linha do tempo" },
+        { e: "captou através de fones de ouvido uma transmissão analógica de rádio pirata em 528Hz que narrava suas ações com 30 segundos de antecedência", c: "a frequência invasora" }
+    ],
+    mentors: [
+        { n: "Dra. Valeska Brand, uma neurocientista expulsa de Harvard", l: "o cérebro é um transceptor biológico de ondas de rádio. Quando você muda a intenção molecular do córtex, o ambiente físico se reorganiza imediatamente." },
+        { n: "Kaelen, um hacker especializado em criptografia celular urbana", l: "os sorteios das loterias nacionais não passam de algoritmos de colapso de partículas. Quem emite a assinatura atratora correta puxa os números para si." },
+        { n: "Um repositório de dados aberto e autônomo apelidado de 'Nexo-9'", l: "a biologia da escassez financeira crônica é uma inflamação de baixos hertz. Limpar esse ruído cura doenças físicas e traz riqueza instantânea." }
+    ],
+    actions: [
+        { a: "Entrar em estado alfa profundo e aplicar a bio-ressonância nas mãos antes de marcar os bilhetes de loteria.", choiceText: "🧬 Alinhamento Celular Manual" },
+        { a: "Forçar a expansão da glândula pineal injetando hertz harmônicos diretamente no sistema nervoso periférico.", choiceText: "💰 Colapso de Vetor Econômico" }
+    ],
+    outcomes: [
+        { win: "acertar com precisão cirúrgica o prêmio máximo acumulado no concurso daquela mesma semana", health: "uma regeneração celular absurda, restabelecendo toda a sua energia vital, o foco cognitivo e erradicando dores de postura." },
+        { win: "desencadear uma cadeia de quaisquer coincidências financeiras brutais que injetaram milhões em sua conta de investimentos em 48 horas", health: "o reequilíbrio metabólico absoluto, estabilizando os hormônios do estresse e trazendo imunidade impecável contra desgastes cotidianos." }
+    ],
+    affirmations: [
+        "Meus tecidos e moléculas vibram na pulsação milenar da riqueza estável.",
+        "Eu dou ordens ao vácuo quântico. O dinheiro é energia densa que corre ao meu encontro.",
+        "Minha assinatura vibracional atrai sorte massiva em jogos, competições e caminhos livres.",
+        "Células limpas, mente milionária, abundância irrestrita."
+    ],
+    prayers: [
+        "Arquitetura Inteligente do Cosmos, sintonizo neste segundo minha assinatura eletromagnética na faixa da opulência. Que a flutuação quântica do universo traga os números exatos do prêmio milionário para a minha realidade tangível. Sou saudável, sou próspero, sou livre. Assim é.",
+        "Vácuo Criador, dissolva toda escassez celular em meu código de DNA. Eu ordeno que minha frequência biológica opere agora em 796Hz. Sorte instantânea nas loterias, saúde plena e vida de abundância se materializam. Feito está."
+    ]
+};
+
+class QuantumAppEngine {
+    constructor() {
+        this.currentHz = 432;
+        this.meditationInterval = null;
+        this.gameState = null;
+    }
+
+    init() {
+        this.loadProgress();
+        this.generateQuantumNumbers(false);
+        this.updatePracticeTexts();
+    }
+
+    router(screenId, element) {
+        document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+        const targetScreen = document.getElementById(screenId);
+        if (targetScreen) targetScreen.classList.add('active');
+
+        if (element) {
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        if (screenId !== 'screen-practices') {
+            this.stopMeditation();
+        }
+    }
+
+    saveProgress() {
+        localStorage.setItem('quantum_book_state', JSON.stringify(this.gameState));
+        const notify = document.getElementById('saved-notify');
+        if (notify && this.gameState) {
+            notify.innerText = `História ativa: "${this.gameState.title.substring(0, 22)}..."`;
+            notify.style.color = "var(--neon-cyan)";
+        }
+    }
+
+    loadProgress() {
+        const stored = localStorage.getItem('quantum_book_state');
+        if (stored) {
+            try {
+                this.gameState = JSON.parse(stored);
+                document.getElementById('saved-notify').innerText = `Continuar leitura: "${this.gameState.title.substring(0, 22)}..."`;
+                document.getElementById('saved-notify').style.color = "var(--gold-light)";
+                this.renderCurrentState();
+            } catch(e) {
+                this.gameState = null;
+            }
+        }
+    }
+
+    generateStory() {
+        const m = DATA_MATRIX;
+        const p = m.protagonists[Math.floor(Math.random() * m.protagonists.length)];
+        const c = m.catalysts[Math.floor(Math.random() * m.catalysts.length)];
+        const men = m.mentors[Math.floor(Math.random() * m.mentors.length)];
+        const act1 = m.actions[0];
+        const act2 = m.actions[1];
+        const out = m.outcomes[Math.floor(Math.random() * m.outcomes.length)];
+
+        const titlePool = [
+            `A Variável de ${men.n.split(' ')[1] || men.n}`,
+            `O Efeito de Ressonância Crítica`,
+            `Matriz Aberta: O Despertar dos Hertz`,
+            `Células de Ouro e o Vácuo Quântico`
+        ];
+
+        this.gameState = {
+            title: titlePool[Math.floor(Math.random() * titlePool.length)],
+            protagonistDesc: p.t,
+            catalystDesc: c.e,
+            mentorName: men.n,
+            mentorLesson: men.l,
+            action1: act1.a,
+            action2: act2.a,
+            choice1Text: act1.choiceText,
+            choice2Text: act2.choiceText,
+            outcomeWin: out.win,
+            outcomeHealth: out.health,
+            step: "choice"
+        };
+
+        this.saveProgress();
+        this.renderCurrentState();
+        this.router('screen-book', document.getElementById('nav-book-btn'));
+    }
+
+    renderCurrentState() {
+        if (!this.gameState) return;
+
+        const titleEl = document.getElementById('book-title');
+        const bodyEl = document.getElementById('book-body');
+        const choicesEl = document.getElementById('book-choices');
+        const chapterEl = document.getElementById('book-chapter');
+
+        titleEl.innerText = this.gameState.title;
+
+        if (this.gameState.step === "choice") {
+            chapterEl.innerText = "Capítulo de Escolha";
+            bodyEl.innerHTML = `
+                <p>Você se vê imerso na pele de <strong>${this.gameState.protagonistDesc}</strong>. Sua vida financeira corria em declínio acentuado, até o dia em que você irracionalmente <strong>${this.gameState.catalystDesc}</strong>.</p>
+                <p>Essa quebra na malha da sua rotina o levou direto ao contato com <strong>${this.gameState.mentorName}</strong>. Ele apresentou a você uma verdade experimental incontestável:</p>
+                <div class="highlight-box">
+                    <p style="margin:0; font-size:14px; color:var(--neon-cyan); font-style:italic;">"${this.gameState.mentorLesson}"</p>
+                </div>
+                <p>Sua biologia celular e sua mente agora exigem uma tomada de atitude drástica para colapsar o destino financeiro dos seus sonhos.</p>
+            `;
+
+            choicesEl.innerHTML = `
+                <button class="btn-choice" onclick="engine.makeChoice(1)">${this.gameState.choice1Text}</button>
+                <button class="btn-choice" onclick="engine.makeChoice(2)">${this.gameState.choice2Text}</button>
+            `;
+        } else {
+            chapterEl.innerText = "Destino Selado";
+            bodyEl.innerHTML = this.gameState.resolutionHtml;
+            
+            // INTEGRAÇÃO DE DOIS BOTÕES: Gerar Nova e Apoiar via Mercado Pago no final do capítulo
+            choicesEl.innerHTML = `
+                <button class="btn-primary" onclick="engine.generateStory()" style="margin-bottom:10px;">VIVER OUTRA REALIDADE</button>
+                <a href="https://mpago.la/2pxmUyU" target="_blank" class="btn-cta-mp">
+                    💰 ENVIAR RETORNO: APOIAR NO MERCADO PAGO
+                </a>
+            `;
+        }
+    }
+
+    makeChoice(optionNumber) {
+        if (!this.gameState) return;
+
+        let txtAcao = optionNumber === 1 ? this.gameState.action1 : this.gameState.action2;
+        
+        this.gameState.resolutionHtml = `
+            <p>Você optou por: <em>${txtAcao}</em>.</p>
+            <p>Sua caixa torácica aqueceu instantaneamente. Sentindo a vibração corporal saltar em direção à abundância pura, o universo físico não teve alternativa a não ser ceder ao seu vetor de atração.</p>
+            <p>O reflexo direto foi <strong>${this.gameState.outcomeWin}</strong>, injetando liberdade irrestrita para você viver a vida de seus sonhos mais audaciosos.</p>
+            <div class="highlight-box" style="border-left-color: var(--gold-light);">
+                <p style="margin:0; font-size:13.5px; color:var(--gold-light);"><strong>Ganho Biológico Secundário:</strong> O processo promoveu ${this.gameState.outcomeHealth}</p>
+            </div>
+            <p>Se você gostou deste salto de realidade, considere apoiar nosso motor de histórias infinitas clicando abaixo!</p>
+        `;
+        this.gameState.step = "resolved";
+        
+        this.saveProgress();
+        this.renderCurrentState();
+    }
+
+    generateQuantumNumbers(isUserClick) {
+        const box = document.getElementById('balls-box');
+        if (!box) return;
+
+        box.innerHTML = "";
+        let numbers = [];
+        
+        while (numbers.length < 6) {
+            let n = Math.floor(Math.random() * 60) + 1;
+            if (!numbers.includes(n)) numbers.push(n);
+        }
+        numbers.sort((a, b) => a - b);
+
+        numbers.forEach((num, index) => {
+            setTimeout(() => {
+                const ball = document.createElement('div');
+                ball.className = 'quantum-ball';
+                ball.innerText = num < 10 ? '0' + num : num;
+                box.appendChild(ball);
+            }, index * 100);
+        });
+
+        if (isUserClick) this.triggerVibration();
+    }
+
+    setHz(val, element) {
+        this.currentHz = val;
+        document.getElementById('hz-indicator').innerText = `Vibração: ${val} Hz`;
+        
+        document.querySelectorAll('#screen-lottery .btn-choice').forEach(b => b.classList.remove('selected'));
+        if (element) element.classList.add('selected');
+        
+        this.generateQuantumNumbers(true);
+    }
+
+    startMeditation() {
+        const node = document.getElementById('meditation-node');
+        if (this.meditationInterval) {
+            this.stopMeditation();
+            return;
+        }
+
+        node.classList.add('pulse-active');
+        let step = 0;
+        const phases = [
+            "1. INSPIRE A FORTUNA",
+            "2. RETENHA OS HERTZ",
+            "3. EXPANDA A SAÚDE",
+            "4. COLOQUE A INTENÇÃO"
+        ];
+
+        node.innerText = phases[0];
+        this.triggerVibration();
+
+        this.meditationInterval = setInterval(() => {
+            step = (step + 1) % phases.length;
+            node.innerText = phases[step];
+            if (step === 0 || step === 2) this.triggerVibration();
+        }, 3000);
+    }
+
+    stopMeditation() {
+        const node = document.getElementById('meditation-node');
+        if (this.meditationInterval) {
+            clearInterval(this.meditationInterval);
+            this.meditationInterval = null;
+        }
+        if (node) {
+            node.classList.remove('pulse-active');
+            node.innerText = "TOQUE PARA SINTONIZAR";
+        }
+    }
+
+    updatePracticeTexts() {
+        const af = DATA_MATRIX.affirmations;
+        const pr = DATA_MATRIX.prayers;
+        document.getElementById('practice-affirmation').innerText = af[Math.floor(Math.random() * af.length)];
+        document.getElementById('practice-prayer').innerText = pr[Math.floor(Math.random() * pr.length)];
+    }
+
+    triggerVibration() {
+        if ("vibrate" in navigator) {
+            navigator.vibrate([80]);
+        }
+    }
+}
+
+const engine = new QuantumAppEngine();
+document.addEventListener("DOMContentLoaded", () => {
+    engine.init();
+});
+</script>
+
+</body>
+</html>
